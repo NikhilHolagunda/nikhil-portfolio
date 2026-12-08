@@ -7,7 +7,7 @@ export const profile = {
   initials: "NH",
   role: "Full Stack Developer",
   location: "Mississauga, ON",
-  email: "nikhilholagunda522@gmail.com",
+  email: "nikhilholagunda07@gmail.com",
   phone: "+1 (437) 662-1898",
   phoneHref: "tel:+14376621898",
   linkedin: "https://www.linkedin.com/in/nikhilholagunda",
