@@ -23,6 +23,7 @@ export type Decision = {
   priority: "high" | "medium" | "low";
   summary: string;
   suggestedReply: string;
+  autoReply: string; // safe acknowledgement emailed to the sender automatically
   byAI: boolean;
   note?: string;
 };
@@ -40,7 +41,10 @@ const SYSTEM_PROMPT =
   '"spam" (ads, SEO/crypto/marketing pitches, scams, gibberish); ' +
   '"priority": "high", "medium" or "low" (high = concrete role or paid project with a clear next step); ' +
   '"summary": one sentence, at most 25 words; ' +
-  '"suggested_reply": a warm 2-3 sentence reply Nikhil could send, in first person, or "" for spam.';
+  '"suggested_reply": a warm 2-3 sentence reply Nikhil could send, in first person, or "" for spam; ' +
+  '"auto_reply": 1-2 friendly sentences in first person that will be emailed to the sender automatically. ' +
+  "Thank them and mention the topic of their message in general terms. Make no commitments: no dates, times, prices, " +
+  'availability, decisions or answers to their questions, no links, and do not repeat their message. "" for spam.';
 
 // ---- Cheap, free guards (best effort: serverless memory resets between cold starts) ----
 
@@ -81,6 +85,7 @@ function fallback(lead: Lead, note: string): Decision {
     priority: "medium",
     summary: note,
     suggestedReply: "",
+    autoReply: "",
     byAI: false,
     note,
   };
@@ -111,7 +116,7 @@ export async function triage(lead: Lead): Promise<Decision> {
         },
         body: JSON.stringify({
           model: MODEL,
-          max_tokens: 500,
+          max_tokens: 700,
           system: SYSTEM_PROMPT,
           messages: [{ role: "user", content: userText }],
         }),
@@ -133,6 +138,7 @@ export async function triage(lead: Lead): Promise<Decision> {
         priority,
         summary: String(ai.summary ?? "").slice(0, 300),
         suggestedReply: String(ai.suggested_reply ?? "").slice(0, 900),
+        autoReply: String(ai.auto_reply ?? "").slice(0, 500),
         byAI: true,
       };
     } catch (err) {
@@ -155,7 +161,11 @@ const TITLES: Record<Category, string> = {
 const COLORS: Record<Category, number> = { hiring: 5793266, client_lead: 5763719, personal: 3447003, spam: 9807270 };
 const PRIORITY: Record<Decision["priority"], string> = { high: "🔴 High", medium: "🟡 Medium", low: "🟢 Low" };
 
-export async function routeToDiscord(lead: Lead, d: Decision): Promise<"sent" | "skipped"> {
+export async function routeToDiscord(
+  lead: Lead,
+  d: Decision,
+  autoReplied = false,
+): Promise<"sent" | "skipped"> {
   if (d.category === "spam") return "skipped";
   const personal = d.category === "personal";
   const url = (personal && DISCORD_PERSONAL_WEBHOOK_URL) || DISCORD_SALES_WEBHOOK_URL;
@@ -176,7 +186,11 @@ export async function routeToDiscord(lead: Lead, d: Decision): Promise<"sent" | 
           { name: "Message", value: lead.message.slice(0, 1000) || "-" },
           { name: "✍️ Suggested reply (AI draft)", value: d.suggestedReply.slice(0, 1000) || "-" },
         ],
-        footer: { text: d.byAI ? "Triaged by Claude" : "Routed by rules (AI unavailable)" },
+        footer: {
+          text:
+            (d.byAI ? "Triaged by Claude" : "Routed by rules (AI unavailable)") +
+            (autoReplied ? " · ✉️ Auto-reply sent" : ""),
+        },
         timestamp: new Date().toISOString(),
       },
     ],
