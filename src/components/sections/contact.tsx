@@ -53,6 +53,18 @@ export function ContactSection() {
           {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
         </button>
       </Reveal>
+      <Reveal>
+        <p className="mt-3 text-sm text-muted">
+          Personal:{" "}
+          <a
+            href={`mailto:${profile.personalEmail}`}
+            className="text-fg underline underline-offset-4 transition-colors hover:text-cyan"
+          >
+            {profile.personalEmail}
+          </a>{" "}
+          · replies to the form below come from this address
+        </p>
+      </Reveal>
 
       <div className="mt-16 grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-12">
         <Reveal className="space-y-3">
