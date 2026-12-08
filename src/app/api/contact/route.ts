@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { sendAutoReply } from "@/lib/autoReply";
 import { isDuplicate, isValidEmail, routeToDiscord, triage, type Lead } from "@/lib/triage";
 
 // Claude triage + Discord retries can take a few seconds.
@@ -17,8 +18,8 @@ type ContactBody = {
   website?: string; // honeypot: hidden from humans, filled by bots
 };
 
-// AI triage → Discord. Spam (by Claude) is dropped; a repeat email within 24h
-// still emails Nikhil but skips the AI call, to save credits.
+// AI triage → auto-reply to the sender → Discord. Spam (by Claude) gets neither;
+// a repeat email within 24h still emails Nikhil but skips AI, auto-reply and Discord.
 async function triageAndRoute(body: ContactBody): Promise<void> {
   const lead: Lead = {
     name: (body.name ?? "").trim(),
@@ -28,7 +29,13 @@ async function triageAndRoute(body: ContactBody): Promise<void> {
   };
   if (isDuplicate(lead.email)) return;
   const decision = await triage(lead);
-  await routeToDiscord(lead, decision);
+  let autoReplied = false;
+  try {
+    autoReplied = (await sendAutoReply(lead, decision)) === "sent";
+  } catch (err) {
+    console.error("Auto-reply failed (non-fatal):", err);
+  }
+  await routeToDiscord(lead, decision, autoReplied);
 }
 
 async function sendEmail(body: ContactBody): Promise<void> {
