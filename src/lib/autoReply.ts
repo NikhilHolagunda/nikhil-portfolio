@@ -51,7 +51,7 @@ const DEFAULT_LINES: Record<string, string> = {
   personal: "Thanks for the message, it's great to hear from you. I'll write back properly soon.",
 };
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
@@ -89,20 +89,32 @@ export async function sendAutoReply(lead: Lead, d: Decision): Promise<"sent" | "
   if (!takeReplyBudget()) return "skipped";
 
   const { subject, text, html } = buildAutoReply(lead, d);
+  await sendGmail({ to: lead.email.trim(), subject, text, html, auto: true });
+  return "sent";
+}
+
+/** Send one email from Nikhil's Gmail (GMAIL_USER) over SMTP. */
+export async function sendGmail(mail: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  auto?: boolean;
+}): Promise<void> {
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) throw new Error("GMAIL_USER / GMAIL_APP_PASSWORD not configured");
   const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
     secure: true,
     auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
   });
-
   await transporter.sendMail({
     from: `"Nikhil Holagunda" <${GMAIL_USER}>`,
-    to: lead.email.trim(),
-    subject,
-    text,
-    html,
-    headers: { "Auto-Submitted": "auto-replied" }, // tells other auto-responders not to reply back
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.text,
+    html: mail.html,
+    // tells other auto-responders not to reply back to an automatic message
+    headers: mail.auto ? { "Auto-Submitted": "auto-replied" } : undefined,
   });
-  return "sent";
 }

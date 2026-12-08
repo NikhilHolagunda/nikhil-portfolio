@@ -53,6 +53,9 @@ DISCORD_SALES_WEBHOOK_URL=your-sales-channel-webhook-url
 DISCORD_PERSONAL_WEBHOOK_URL=your-personal-channel-webhook-url
 GMAIL_USER=you@gmail.com
 GMAIL_APP_PASSWORD=your-16-character-gmail-app-password
+# Discord "Send reply email" right-click command (/api/discord/interactions)
+DISCORD_PUBLIC_KEY=your-discord-app-public-key
+DISCORD_BOT_TOKEN=your-discord-app-bot-token  # only used by /api/discord/register
 ```
 
 Without `RESEND_API_KEY`, `/api/contact` returns 500 but the rest of the site renders fine.
