@@ -12,7 +12,7 @@ A dark, neon-glass, single-page developer portfolio built with **Next.js 16**, *
 - **3D hero:** an iridescent liquid-chrome blob inside a wireframe cage plus a particle field (`@react-three/fiber` + `drei`). It is lazy-loaded with `next/dynamic` (`ssr: false`) on the visitor's first interaction, so it never blocks first paint. Mobile, reduced-motion and no-WebGL visitors get a static gradient orb instead.
 - **Kinetic type:** the name decodes from scrambled glyphs, with an occasional RGB-split glitch. A mouse-reactive spotlight and a perspective grid sit behind it.
 - **Motion:** Lenis smooth scroll; magnetic CTAs; mask-reveal headings and neon wipe lines; scroll-lit About statement; a scroll-filled experience rail with `useInView` reveals; a morphing sticky nav; a custom cursor (fine pointers only). All of it is disabled or simplified for `prefers-reduced-motion`.
-- **Contact form** posting to a Next.js API route (email via Resend, best-effort Google Sheets log)
+- **Contact form** posting to a Next.js API route (email via Resend, plus Claude AI triage that routes each message to Discord)
 - **Accessible:** semantic landmarks, skip link, visible focus rings, labelled icon buttons, and AA contrast. Decorative layers (marquee, art, cursor) are `aria-hidden`, and real text is always present for screen readers.
 
 ## Tech stack
@@ -25,7 +25,7 @@ A dark, neon-glass, single-page developer portfolio built with **Next.js 16**, *
 | 3D | three.js, @react-three/fiber, @react-three/drei |
 | Motion | framer-motion, lenis |
 | Fonts | Space Grotesk (display), Inter (body), JetBrains Mono (labels) via `next/font` |
-| Contact backend | Next.js API route → Resend + Google Sheets API |
+| Contact backend | Next.js API route → Resend + Claude (Anthropic API) + Discord webhooks |
 | Hosting | Vercel |
 
 ## Editing content
@@ -48,9 +48,9 @@ Create a `.env.local` with:
 
 ```
 RESEND_API_KEY=your-resend-key
-GOOGLE_CLIENT_ID=your-oauth-client-id
-GOOGLE_CLIENT_SECRET=your-oauth-client-secret
-GOOGLE_REFRESH_TOKEN=your-refresh-token
+ANTHROPIC_API_KEY=your-anthropic-api-key
+DISCORD_SALES_WEBHOOK_URL=your-sales-channel-webhook-url
+DISCORD_PERSONAL_WEBHOOK_URL=your-personal-channel-webhook-url
 ```
 
 Without `RESEND_API_KEY`, `/api/contact` returns 500 but the rest of the site renders fine.

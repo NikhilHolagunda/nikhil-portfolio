@@ -5,11 +5,6 @@ import { isDuplicate, isValidEmail, routeToDiscord, triage, type Lead } from "@/
 // Claude triage + Discord retries can take a few seconds.
 export const maxDuration = 30;
 
-const SHEET_ID = "1Ts_jEF3BVwqBzpsBBf-JFhZUgHeBJsrh9NRHo8JIT8U";
-const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
-const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-const REFRESH_TOKEN = process.env.GOOGLE_REFRESH_TOKEN;
-
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const NOTIFY_EMAIL = "nikhilholagunda07@gmail.com";
 
@@ -84,44 +79,6 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-async function writeToSheet(body: ContactBody): Promise<void> {
-  if (!CLIENT_ID || !CLIENT_SECRET || !REFRESH_TOKEN) return;
-
-  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: CLIENT_ID,
-      client_secret: CLIENT_SECRET,
-      refresh_token: REFRESH_TOKEN,
-      grant_type: "refresh_token",
-    }),
-  });
-  const tokenData = await tokenRes.json();
-  const accessToken = tokenData.access_token;
-  if (!accessToken) throw new Error("Failed to get Google access token");
-
-  const values = [[
-    body.timestamp || new Date().toISOString(),
-    body.name || "",
-    body.email || "",
-    body.type || "",
-    body.message || "",
-  ]];
-
-  await fetch(
-    `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Sheet1!A:E:append?valueInputOption=USER_ENTERED`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ values }),
-    }
-  );
-}
-
 export async function POST(req: NextRequest) {
   try {
     const body: ContactBody = await req.json();
@@ -142,10 +99,12 @@ export async function POST(req: NextRequest) {
     // Email is the critical path — must succeed.
     await sendEmail(body);
 
-    // Sheet log and AI triage → Discord are best-effort — don't fail the request if they error.
-    const [sheet, ai] = await Promise.allSettled([writeToSheet(body), triageAndRoute(body)]);
-    if (sheet.status === "rejected") console.error("Sheet log failed (non-fatal):", sheet.reason);
-    if (ai.status === "rejected") console.error("AI triage / Discord failed (non-fatal):", ai.reason);
+    // AI triage → Discord is best-effort — don't fail the request if it errors.
+    try {
+      await triageAndRoute(body);
+    } catch (err) {
+      console.error("AI triage / Discord failed (non-fatal):", err);
+    }
 
     return NextResponse.json({ result: "success" });
   } catch (err: unknown) {
