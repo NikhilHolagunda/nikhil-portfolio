@@ -16,9 +16,9 @@ export const profile = {
   resume: "/Nikhil-Holagunda-Resume.pdf",
   headshot: "/headshot.png",
   tagline:
-    "Full-Stack Software Engineer with 5 years of experience building high-availability digital banking and enterprise platforms across Canada and India.",
+    "Full-Stack Software Engineer with 4+ years of experience building high-availability digital banking and enterprise platforms across Canada and India.",
   summary: [
-    "Full-Stack Software Engineer with 5 years of experience building high-availability digital banking and enterprise platforms across Canada and India.",
+    "Full-Stack Software Engineer with 4+ years of experience building high-availability digital banking and enterprise platforms across Canada and India.",
     "Strong in Java (Spring Boot), React/TypeScript, Node.js, and event-driven microservices on Kafka, backed by cloud experience on Azure and AWS, CI/CD, and Splunk observability.",
     "Integrates AI-assisted automation and predictive analytics to improve reliability and sustain 99.9% platform uptime.",
   ],
@@ -67,7 +67,7 @@ export const experience: Experience[] = [
     role: "Full-Stack Software Developer",
     company: "Infosys",
     location: "India",
-    period: "Aug 2021 – Aug 2023",
+    period: "Dec 2021 – Aug 2023",
     highlights: [
       "Modernised a cloud-native digital banking platform (Infosys Finacle) with cross-functional Agile/Scrum teams, building scalable retail banking modules for 500,000+ active users.",
       "Developed responsive onboarding, account dashboard, and NEFT/IMPS fund-transfer interfaces using React.js, TypeScript, and JavaScript (ES6+), improving page load performance by 22%.",
@@ -80,7 +80,7 @@ export const experience: Experience[] = [
     role: "Full-Stack Software Developer",
     company: "Paytm",
     location: "India",
-    period: "Dec 2019 – Jul 2021",
+    period: "Nov 2020 – Oct 2021",
     highlights: [
       "Architected and delivered end-to-end features for Paytm's UPI AutoPay rollout (2020) and the RBI-compliant recurring payments engine (2021), supporting millions of subscription mandates.",
       "Developed responsive checkout modals and mandate authorisation interfaces in React.js and TypeScript with inline OTP and UPI app-invoke flows, reducing checkout drop-offs by 18%.",
